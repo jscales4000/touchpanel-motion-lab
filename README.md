@@ -21,7 +21,7 @@ Build a Crestron CH5 interface, try motion effects, and compare rendering approa
 
 ## Start your own CH5 panel
 
-Install Node.js 24 with npm, then run these commands in the extracted folder.
+Install Node.js 24.22.1 or newer with npm, then run these commands in the extracted folder.
 
 ```sh
 npm ci --ignore-scripts
@@ -61,3 +61,6 @@ Open the whole extracted folder, including hidden files. [AGENTS.md](AGENTS.md) 
 - [GUI implementation guide](docs/gui.md)
 - [Rebuild and test the full gallery](docs/ch5.md)
 - [Share a clean copy](docs/sharing.md) and [usage terms](USAGE.md)
+- [Security and private reporting](SECURITY.md), [contributing](CONTRIBUTING.md) and [release checksums](SHA256SUMS)
+
+To reuse the offline publication check in another small Git project, copy [publish_guard.py](tools/publish_guard.py) and follow the [setup guide](CONTRIBUTING.md#reuse-the-guard). No account or Python packages are required.

@@ -20,7 +20,7 @@ A recent webview with Canvas 2D is expected. WebGL 2 is required for the glass c
 
 ## Rebuild the panel
 
-Use a current Node.js LTS release (tested with Node 24) and npm. Chrome is required for the browser test commands. Run in the extracted project root.
+Use a current Node.js LTS release (Node 24.22.1 or newer) and npm. Chrome is required for the browser test commands. Run in the extracted project root.
 
 ```sh
 npm ci --ignore-scripts
@@ -41,18 +41,18 @@ For a separate offline panel, see [the generator and custom effect tutorial](reu
 
 - Follow the [reading scene exercise](gui.md) to add a command without equipment. Rebuild and inspect the result.
 - Change web/meters.css to theme the four meters. web/meter-renderer.js adapts the four Canvas designs from an earlier AV meter project. It caches static markings. web/meters.js supplies simulated levels, peak decay, pause and view cleanup. These examples are illustrative, not calibrated audio instruments.
-- The bootstrap in panel/ch5-components.js connects the standalone page to its local UMD runtime. It is independent of the Crestron Shell template. The build keeps the browser-only content policy out of the panel wrapper. Keep application assets local. The Studio view opens a second local HTML page with the same runtime bootstrap. Test both navigation directions on the intended panel.
+- The bootstrap in panel/ch5-components.js connects the standalone page to its local UMD runtime. It is independent of the Crestron Shell template. The offline panel policy permits local scripts and inline styling for the runtime, and blocks network connections. Verify the native bridge and navigation on the intended firmware. Keep application assets local. The Studio view opens a second local HTML page with the same runtime bootstrap. Test both navigation directions on the intended panel.
 - For a live project, create a separate target. contracts/MotionLab.cce is an optional editable empty seed, excluded from the panel archive. Validate the seed in your Contract Editor version, define real commands and feedback with the processor developer, then generate both sides. No Contract Editor build or live mapping is claimed for this demo.
 - For a new source asset, update tools/sources.cjs, the source package list in tools/package.py and the Git allowlist. For a new project name update the archive scripts, verifier and contract metadata together.
 
 ## AI-assisted development
 
-The three CH5 skills distill reusable guidance from five FRED personas. They omit private project records, account-specific configuration and internal service requirements.
+These standalone skills cover project setup, processor feedback and motion review.
 
-| Skill | Source personas | Starting prompt |
-| --- | --- | --- |
-| [CH5 project](../.agents/skills/ch5-project/SKILL.md) | Crestron CH5 Extended Developer and Crestron CH5 Native Developer | Use $ch5-project to add a simulated shade page with open, stop and close. Build and verify the archive without deploying it. |
-| [CH5 signals](../.agents/skills/ch5-signals/SKILL.md) | Crestron CH5 Extended Developer and Crestron CH5 Native Developer | Use $ch5-signals to outline the lighting feedback contract and identify missing decisions before editing bindings. |
-| [CH5 motion review](../.agents/skills/ch5-motion-review/SKILL.md) | Crestron UX Master, CH5 UI Motion and Graphics Optimizer, Panel Idle-State and Motion Designer | Use $ch5-motion-review to check touch targets, idle resource use and resume behavior at two panel sizes. |
+| Skill | Starting prompt |
+| --- | --- |
+| [CH5 project](../.agents/skills/ch5-project/SKILL.md) | Use $ch5-project to add a simulated shade page with open, stop and close. Build and verify the archive without deploying it. |
+| [CH5 signals](../.agents/skills/ch5-signals/SKILL.md) | Use $ch5-signals to outline the lighting feedback contract and identify missing decisions before editing bindings. |
+| [CH5 motion review](../.agents/skills/ch5-motion-review/SKILL.md) | Use $ch5-motion-review to check touch targets, idle resource use and resume behavior at two panel sizes. |
 
-The framework-specific personas describe different archive workflows. This standalone build follows the tested ch5-cli archive path in package.json. No Shell-template conversion is needed.
+This standalone build follows the tested ch5-cli archive path in package.json. No Shell-template conversion is needed.

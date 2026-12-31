@@ -2,7 +2,10 @@
 from pathlib import Path
 import re
 import subprocess
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import argparse
+import hashlib
+import io
+from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = """
@@ -19,6 +22,10 @@ FILES = """
 .agents/skills/touchpanel-gui/SKILL.md
 .agents/skills/touchpanel-gui/agents/openai.yaml
 AGENTS.md
+CONTRIBUTING.md
+SECURITY.md
+tests/test_guard.py
+tools/publish_guard.py
 README.md
 USAGE.md
 build.mjs
@@ -118,6 +125,9 @@ def collect():
                 continue
             if name == "package-lock.json":
                 line = re.sub(r"https[:]//registry\.npmjs\.org/", "", line)
+                if line.strip() in ('"url": "https:'+'//sponsors.nolimits4web.com"',
+                                    '"url": "https:'+'//github.com/sponsors/nolimits4web"'):
+                    continue
             if name == "panel/Apache-2.0.txt":
                 line = line.replace("http" + "://www.apache.org/licenses/", "")
             if SENSITIVE.search(line):
@@ -125,14 +135,43 @@ def collect():
         yield name, source.encode("utf-8")
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', help='verify committed digests without updating them')
+    parser.add_argument('--terms', type=Path, help='local exclusion file outside the project')
+    args = parser.parse_args()
     entries = list(collect())
     target = ROOT / "touchpanel-motion-lab.zip"
-    if target.is_symlink():
+    sums = ROOT / "SHA256SUMS"
+    if target.resolve() != target or sums.resolve() != sums:
         raise SystemExit("Refusing a linked output path")
-    with ZipFile(target, "w") as archive:
+    # Stored entries avoid platform-specific compressor differences.
+    buf = io.BytesIO()
+    with ZipFile(buf, "w") as archive:
         for name, data in entries:
             info = ZipInfo("touchpanel-motion-lab/" + name, (2000, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+            archive.writestr(info, data)
+    raw = buf.getvalue()
+    from publish_guard import Review, Blocked
+    terms = []
+    if args.terms:
+        if args.terms.resolve().is_relative_to(ROOT):
+            raise SystemExit("Keep private terms outside the project")
+        terms = [t.strip() for t in args.terms.read_text("utf-8-sig").splitlines() if t.strip()]
+        if not terms:
+            raise SystemExit("Empty private terms")
+    try:
+        Review(terms).scan(target.name, raw)
+    except Exception as err:
+        raise SystemExit(str(err) if isinstance(err, Blocked) else "Archive review incomplete") from None
+    panel = "panel/MotionLab.ch5z"
+    checksums = "".join(hashlib.sha256(data).hexdigest()+"  "+name+"\n"
+                        for name, data in [(panel,dict(entries)[panel]),(target.name,raw)])
+    if args.check:
+        if sums.read_text(encoding="ascii") != checksums:
+            raise SystemExit("Release digests differ. Review changes before rebuilding SHA256SUMS.")
+    else:
+        sums.write_text(checksums, encoding="ascii", newline="\n")
+    target.write_bytes(raw)
     print(f"Packed {len(entries)} reviewed source paths into {target.name}")

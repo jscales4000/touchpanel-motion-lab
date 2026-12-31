@@ -42,3 +42,9 @@
 !/starter/*.html
 !/starter/*.css
 !/starter/*.js
+!/SHA256SUMS
+!/.github/
+!/.github/dependabot.yml
+!/.github/workflows/
+!/.github/workflows/verify.yml
+!/tests/test_guard.py

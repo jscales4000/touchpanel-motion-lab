@@ -10,9 +10,16 @@ const url=pathToFileURL(panel?path.join(process.argv[3],'index.html'):path.resol
   try{
     const p=await browser.newPage({viewport:{width:1280,height:800}});
     const errors=[], requests=[];
+    await p.context().route(/^https?:/i,route=>{
+      requests.push('external request');
+      return route.abort();
+    });
+    p.on('websocket',()=>requests.push('socket'));
+    p.on('console',m=>{if(/violates.*content security policy/i.test(m.text())) errors.push('policy violation');});
     p.on('pageerror',e=>errors.push(e.message));
-    p.on('request',r=>{if(!r.url().startsWith('file:')) requests.push(r.url());});
+    p.on('request',r=>{if(!r.url().startsWith('file:')) requests.push('non-local request');});
     await p.goto(url);
+    assert.match(await p.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/connect-src 'none'/);
     const text=id=>p.locator('#'+id).innerText();
     if(panel){
       assert.ok(await p.evaluate(()=>window.CrComLib && typeof window.bridgeReceiveIntegerFromNative==='function'));

@@ -1,0 +1,38 @@
+name: Verify toolkit
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Release checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Inspect tracked content before installing dependencies
+        run: |
+          python3 -I tools/publish_guard.py head
+          python3 tests/test_guard.py
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify generated assets, simulation and checksums
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm test
+          npm run validate
+          npm run verify-signals
+          python3 tools/package.py --check
+      - name: Exercise the preview and shipped panel offline
+        run: |
+          npm run test:browser
+          node tools/check-archive.cjs panel/MotionLab.ch5z --browser

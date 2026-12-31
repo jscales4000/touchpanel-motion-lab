@@ -21,7 +21,7 @@ if(action==='new'){
   if(!fs.lstatSync(dir).isDirectory()) throw Error('Expected a project directory.');
   for(const file of ['index.html','room.js','room.css','control.js']){
     if(!fs.lstatSync(path.join(dir,file)).isFile()) throw Error('Expected local source files.');
-    if(/publishEvent|subscribeState|sendEventOn|receiveState|https?:\/\//i.test(read(dir+'/'+file).toString()))
+    if(/publishEvent|subscribeState|sendEventOn|receiveState|WebSocket|XMLHttpRequest|sendBeacon|fetch\s*\(|https?:\/\//i.test(read(dir+'/'+file).toString()))
       throw Error('This starter only builds offline projects without joins.');
   }
   const files=inputs(name);
