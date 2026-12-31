@@ -23,7 +23,7 @@
   "devDependencies": {
     "@crestron/ch5-utilities-cli": "2.19.0",
     "adm-zip": "0.7.2",
-    "esbuild": "0.25.12",
-    "playwright-core": "1.57.0"
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
   }
 }
