@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NAME}} · Lighting</title>
+<link rel="stylesheet" href="room.css">
+<script defer src="control.js"></script>
+<script defer src="room.js"></script>
+</head>
+<body>
+<main>
+  <p class="label">{{NAME}} &nbsp; / &nbsp; SIMULATED ROOM</p>
+  <h1>Lighting</h1>
+  <section>
+    <button aria-label="Room lights" aria-pressed="true" id="power"><span id="lamp"></span><strong id="state">On</strong></button>
+    <div>
+      <label for="level">Brightness <output id="value" for="level"></output></label>
+      <input type="range" id="level" min="1" max="100" value="75">
+      <div class="scenes"><button data-level="25">Present</button><button data-level="65">Read</button><button data-level="100">Clean</button></div>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

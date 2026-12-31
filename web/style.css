@@ -35,8 +35,12 @@ canvas{width:100%;height:100%;display:block}
 #power svg{width:25%;filter:drop-shadow(0 1px 6px #00172dcc)}
 #power[aria-pressed=false]{color:#bac6d1}
 #power:disabled{opacity:1}
+#bench select{max-width:62%}
+@media(max-width:525px){nav{display:grid;grid-template-columns:1fr 1fr}}
+@media(min-width:811px) and (max-width:975px){nav button{padding:0 8px}.brand{font-size:17px}}
 #power:active:not(:disabled) svg{transform:scale(.93)}
-.fallback canvas{visibility:hidden}
+.fallback #glass{visibility:hidden}
+#custom{cursor:pointer}
 .fallback #power{background:radial-gradient(circle at 35% 24%,#537589,#223041 58%,#192430);border:2px solid #66798e;box-shadow:inset 0 2px 8px #fff4,0 20px 25px #0006}
 .fallback #power[aria-pressed=true]{box-shadow:inset 0 0 40px #8bfff582,0 0 26px #84fce33b;border-color:var(--accent)}
 aside{padding:clamp(20px,2.5vw,34px);display:flex}

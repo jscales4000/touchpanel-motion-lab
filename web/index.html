@@ -11,6 +11,7 @@
 <script defer src="meters.js"></script>
 <script defer src="metrics.js"></script>
 <script defer src="glass.js"></script>
+<script defer src="effects.js"></script>
 <script defer src="control.js"></script>
 <script defer src="app.js"></script>
 </head>
@@ -18,7 +19,7 @@
 <main>
 <header>
   <div class="brand"><svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true"><path d="M2 23L10 8m0 15 8-15m0 15 8-15m0 15 5-9" stroke="currentColor" stroke-width="3.5"/></svg>Motion Lab</div>
-  <nav aria-label="Workspace"><button id="room" aria-pressed="true">Room control</button><button id="meters" aria-pressed="false">Level meters</button><button id="lab" aria-pressed="false">Benchmark</button></nav>
+  <nav aria-label="Workspace"><button id="room" aria-pressed="true">Room control</button><button id="meters" aria-pressed="false">Level meters</button><button id="studio">Room plan</button><button id="lab" aria-pressed="false">Benchmark</button></nav>
   <div class="engine"><i></i><span id="engine">Starting</span></div>
 </header>
 <section class="title"><div><p class="kicker" id="kicker">01 &nbsp; / &nbsp; MATERIAL STUDY</p>
@@ -38,6 +39,7 @@
   <div class="meta"><span id="material">Analytical glass</span><span id="size"></span></div>
   <div id="stage">
     <canvas id="glass" aria-hidden="true"></canvas>
+    <canvas id="custom" hidden aria-hidden="true"></canvas>
     <button id="power" aria-label="Room lighting" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6v24M18 14a23 23 0 1 0 28 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
   </div>
   <div class="caption"><strong id="state" role="status">Lights on</strong><span id="hint">Tap the glass to switch</span></div>
@@ -55,7 +57,7 @@
   <button class="primary" id="open">Compare renderers <span>→</span></button>
 </section>
 <section id="bench" hidden>
-  <h2>Renderer test</h2>
+  <div class="row"><label for="effect">Effect</label><select id="effect"><option value="glass">Glass switch</option></select></div>
   <div class="row"><label for="method">Preview</label><select id="method"><option>Analytical</option><option>Ray march</option></select></div>
   <div class="row"><label for="scale">Pixel scale</label><select id="scale"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></div>
   <div class="row"><label for="mode">Protocol</label><select id="mode"><option value="ab">A/B comparison</option><option value="aa">A/A noise check</option></select></div>

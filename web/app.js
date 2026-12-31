@@ -6,9 +6,61 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let renderer, bench=false, active=null, result=null, visible=true, raf=0;
 let light=.75, target=.75, last=0, animationStart=0, frame=0;
 let feedback, desired;
+let effect=null, instance=null;
+const custom=$('custom'), ctx=custom.getContext('2d');
+const glassNames=['Analytical','Ray march'];
+const ids=new Set(['glass']);
+for(const entry of motionEffects){
+  if(!/^[a-z][a-z0-9-]{0,39}$/.test(entry.id)||ids.has(entry.id)) throw Error('Bad or duplicate effect ID');
+  ids.add(entry.id);
+  if(ctx)$('effect').add(new Option(entry.title,entry.id));
+}
+function selectEffect(){
+  const next=bench?motionEffects.find(e=>e.id===$('effect').value):null;
+  if(effect!==next){
+    instance?.dispose?.();
+    effect=next||null;
+    instance=effect?.create();
+    $('method').replaceChildren(...(effect?.variants||glassNames).map(v=>new Option(v,v)));
+  }
+  custom.hidden=!effect;
+  canvas.hidden=!!effect;
+  $('power').hidden=!!effect;
+  $('engine').textContent=effect?'Canvas 2D':renderer?'WebGL 2':'CSS fallback';
+  $('run').disabled=!effect && !renderer;
+  if(bench){
+    $('title').textContent=(effect?.title||'Glass')+' benchmark';
+    $('study').textContent='BENCHMARK / 03';
+  }
+  if(bench && !result){
+    $('status').textContent=$('run').disabled?'WebGL 2 is unavailable. Try a Canvas effect.':
+      $('mode').value==='aa'?'Both sides use the baseline to measure noise.':
+      effect?.description||'A uses direct intersections. B marches rays. Both render the same moving light.';
+  }
+  describe();
+}
+function render(index,seconds,level,tint,code){
+  if(!effect){renderer.draw(index,seconds,level,tint,code);return;}
+  const n=custom.width;
+  ctx.clearRect(0,0,n,n);
+  ctx.save();
+  try{
+    instance.draw(ctx,index?'B':'A',seconds,n);
+  }catch(error){
+    if(active)stop('Effect failed. Measurements discarded.');
+    throw error;
+  }finally{ctx.restore();}
+  if(code>=0){
+    for(let i=0;i<9;i++){
+      ctx.fillStyle=i===0 || (code & (1<<(8-i)))?'white':'black';
+      ctx.fillRect(Math.round(n*(.275+i*.05)),Math.round(n*.035),Math.ceil(n*.05),Math.ceil(n*.05));
+    }
+  }
+}
 function preview(){
-  if(!renderer) return;
-  $('material').textContent=bench && $('method').selectedIndex?'Ray-marched glass':'Analytical glass';
+  if(!effect && !renderer){$('material').textContent='CSS fallback';$('size').textContent='';return;}
+  $('material').textContent=effect?effect.variants[$('method').selectedIndex]:
+    bench && $('method').selectedIndex?'Ray-marched glass':'Analytical glass';
   $('size').textContent=canvas.width+' × '+canvas.height;
 }
 function size(){
@@ -17,16 +69,17 @@ function size(){
   if(canvas.width!==pixels || canvas.height!==pixels){
     if(active) stop('Size changed. Repeat the test.');
     canvas.width=canvas.height=pixels;
+    custom.width=custom.height=pixels;
   }
   preview();
   wake();
 }
 function wake(){
-  if(!raf && renderer && visible && !document.hidden && !$('glassPage').hidden) raf=requestAnimationFrame(paint);
+  if(!raf && (effect||renderer) && visible && !document.hidden && !$('glassPage').hidden) raf=requestAnimationFrame(paint);
 }
 function paint(now){
   raf=0;
-  if(!renderer || !visible || document.hidden) return;
+  if((!effect && !renderer) || !visible || document.hidden) return;
   if(active){sample(now);return;}
   if(!animationStart) animationStart=now;
   const elapsed=now-animationStart;
@@ -35,7 +88,7 @@ function paint(now){
   last=now;
   light=reduced.matches?target:light+(target-light)*(1-Math.exp(-dt/85));
   if(Math.abs(target-light)<.002) light=target;
-  renderer.draw(bench?$('method').selectedIndex:0,reduced.matches?0:Math.min(elapsed,2200)*.001,
+  render(bench?$('method').selectedIndex:0,reduced.matches?0:Math.min(elapsed,2200)*.001,
     light,tones[feedback.tone],bench && $('marker').checked ? frame++%256 : -1);
   if(moving || light!==target) wake();
 }
@@ -44,6 +97,7 @@ function connect(){
   try{
     renderer=createGlass(canvas);
     stage.classList.remove('fallback');
+    if(effect)return;
     $('engine').textContent='WebGL 2';
     $('run').disabled=false;
     $('status').textContent='A uses direct intersections. B marches rays. Both render the same moving light.';
@@ -55,8 +109,9 @@ function connect(){
 }
 function unavailable(){
   renderer=null;
-  stop('WebGL 2 unavailable. The room control still works in CSS.');
   stage.classList.add('fallback');
+  if(effect)return;
+  stop('WebGL 2 unavailable. The room control still works in CSS.');
   $('material').textContent='CSS fallback';
   $('engine').textContent='CSS fallback';
   $('size').textContent='';
@@ -65,6 +120,11 @@ function unavailable(){
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();unavailable();});
 canvas.addEventListener('webglcontextrestored',connect);
 function describe(){
+  if(effect){
+    $('state').textContent=effect.title;
+    $('hint').textContent='Tap the preview to replay';
+    return;
+  }
   $('power').setAttribute('aria-pressed',String(feedback.on));
   $('state').textContent=feedback.on?'Lights on':'Lights off';
   $('hint').textContent=desired?'Waiting for feedback…':'Tap the glass to switch';
@@ -105,27 +165,30 @@ function page(isLab,meters=false){
   $('tag').textContent=bench?'Four windows per side':'Simulated feedback';
   $('footer').textContent=bench?'Intervals measure browser scheduling only':'Local simulation · No equipment connected';
   if(meters){
+    instance?.dispose?.();instance=null;effect=null;
     cancelAnimationFrame(raf);raf=0;
     $('title').textContent='Level meters';
     $('kicker').textContent='02  /  AUDIO MOTION';
     $('tag').textContent='Tap a meter to enlarge';
     return;
   }
-  size();animate();
+  selectEffect();size();animate();
 }
+$('studio').onclick=()=>location.assign('./studio.html');
+custom.onclick=animate;
 $('meters').onclick=()=>page(false,true);
 $('room').onclick=()=>page(false);
 $('lab').onclick=$('open').onclick=()=>page(true);
-for(const id of ['method','scale','marker','mode','length']){
+for(const id of ['effect','method','scale','marker','mode','length']){
   $(id).onchange=()=>{
     result=null;$('save').hidden=true;
-    $('status').textContent=$('mode').value==='aa'?'Both sides use direct intersections to measure noise.':'A uses direct intersections. B marches rays. Both render the same moving light.';
+    selectEffect();
     $('run').textContent=$('mode').value==='aa'?'Start noise check':'Start comparison';
     size();animate();
   };
 }
 function lock(on){
-  for(const id of ['method','scale','marker','mode','length','room','lab','meters','power']) $(id).disabled=on;
+  for(const id of ['effect','method','scale','marker','mode','length','room','lab','meters','power','studio']) $(id).disabled=on;
   $('run').textContent=on?'Cancel test':$('mode').value==='aa'?'Start noise check':'Start comparison';
   $('progress').hidden=!on;
   $('save').hidden=on || !result;
@@ -138,7 +201,7 @@ function stop(reason){
 }
 function start(){
   if(active){stop('Cancelled. Partial measurements discarded.');return;}
-  if(!renderer || document.hidden) return;
+  if((!effect && !renderer) || document.hidden) return;
   if(!visible || stage.getBoundingClientRect().top<0){
     stage.scrollIntoView({block:'center'});
     if(!visible){
@@ -149,9 +212,9 @@ function start(){
   controls.cancel('Ready for commands.');
   result=null;
   const seconds=Number($('length').value);
-  active={report:{schema:1,protocol:$('mode').value,scale:Number($('scale').value),pixels:canvas.width,
+  active={report:{schema:2,effect:effect?.id||'glass',protocol:$('mode').value,scale:Number($('scale').value),pixels:canvas.width,
     marker:$('marker').checked,warmupMs:1000,sampleMs:seconds*1000,windows:[]},start:null};
-  $('status').textContent='Keep the sample visible. The light moves automatically during each window.';
+  $('status').textContent='Keep the sample visible during each window.';
   $('progress').value=0;
   lock(true);wake();
 }
@@ -162,7 +225,7 @@ function sample(now){
   if(run.start===null){
     run.start=now;run.prev=null;run.intervals=[];
     $('progress').value=i;
-    $('material').textContent=index?'Ray-marched glass':'Analytical glass';
+    $('material').textContent=effect?effect.variants[index]:index?'Ray-marched glass':'Analytical glass';
     $('state').textContent='Window '+(i+1)+' of 8 · '+side;
     $('hint').textContent='1 s warm-up + '+(report.sampleMs/1000)+' s sampling';
   }
@@ -183,7 +246,7 @@ function sample(now){
       }
     }
   }
-  renderer.draw(index,elapsed/1000,.68+.24*Math.sin(elapsed*.003),tones[1],report.marker?frame++%256:-1);
+  render(index,elapsed/1000,.68+.24*Math.sin(elapsed*.003),tones[1],report.marker?frame++%256:-1);
   wake();
 }
 $('run').onclick=start;
@@ -191,7 +254,7 @@ $('save').onclick=()=>{
   if(!result) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-  a.download='glass-'+result.protocol+'.json';a.click();
+  a.download=result.effect+'-'+result.protocol+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 function visibility(){

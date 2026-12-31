@@ -1,0 +1,14 @@
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:#080f18;color:#e0edf5;font-family:system-ui,sans-serif}
+button,input,select{font:inherit;touch-action:manipulation}
+svg{display:block}
+#panel-error{position:fixed;inset:auto 12px 12px;z-index:20;padding:12px;background:#672c39;color:white}
+:focus-visible{outline:3px solid #72d7ff;outline-offset:2px}
+@media(min-width:801px) and (max-height:705px){
+  .rp-header{height:56px}
+  .rp-app .rp-plan-heading{padding:6px 12px}
+  .rp-app .rp-plan-heading h2 span,.rp-app .rp-plan-heading .rp-eyebrow{display:none}
+  .rp-app .rp-device-display{min-width:58px;min-height:44px}
+  .rp-app .rp-device-display small{display:none}
+}

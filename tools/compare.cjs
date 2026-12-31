@@ -3,7 +3,9 @@ const fs=require('node:fs');
 const stats=require('../web/metrics.js');
 function read(file,protocol){
   const r=JSON.parse(fs.readFileSync(file,'utf8'));
-  if(r.schema!==1 || r.protocol!==protocol || !Number.isInteger(r.pixels) || r.pixels<=0 ||
+  if(r.schema===1) r.effect='glass';
+  if(![1,2].includes(r.schema) || typeof r.effect!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(r.effect) ||
+      r.protocol!==protocol || !Number.isInteger(r.pixels) || r.pixels<=0 ||
       ![1,.75,.5].includes(r.scale) || typeof r.marker!=='boolean' || r.warmupMs!==1000 ||
       ![5000,15000].includes(r.sampleMs) || !Array.isArray(r.windows) || r.windows.length!==8)
     throw Error('Invalid report or wrong order. Expected A/A, then A/B.');
@@ -16,7 +18,7 @@ function read(file,protocol){
 }
 function compare(first,second){
   const aa=read(first,'aa'), ab=read(second,'ab');
-  for(const key of ['pixels','scale','marker','sampleMs','warmupMs'])
+  for(const key of ['effect','pixels','scale','marker','sampleMs','warmupMs'])
     if(aa.r[key]!==ab.r[key]) throw Error('Settings differ. Repeat at matching settings.');
   const noise=aa.r.windows.map(w=>stats.windowStats(w.intervals).p95Ms);
   const spread=Math.max(...noise)-Math.min(...noise);

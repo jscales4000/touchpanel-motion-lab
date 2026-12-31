@@ -51,6 +51,28 @@ web/meters.js
 web/meter-renderer.js
 web/meters.css
 web/style.css
+docs/studio.png
+docs/gui.png
+docs/reuse.md
+tools/studio.cjs
+tools/project.cjs
+web/effects.js
+web/studio.js
+web/studio.css
+web/studio.html
+starter/index.html
+starter/room.css
+starter/room.js
+studio/components/room-plan/RoomStudio.tsx
+studio/components/room-plan/geometry.ts
+studio/components/room-plan/index.ts
+studio/components/room-plan/motion.ts
+studio/components/room-plan/room-motion.css
+studio/components/room-plan/room-plan.css
+studio/entry.tsx
+studio/host.css
+studio/room-plan/RoomPlan.tsx
+studio/room-plan/model.ts
 """.split()
 
 SENSITIVE = re.compile(
@@ -63,6 +85,7 @@ SENSITIVE = re.compile(
 )
 
 def collect():
+    subprocess.run(["node", "tools/studio.cjs", "--check"], cwd=ROOT, check=True)
     for name in FILES:
         path = ROOT / name
         if path.resolve() != path or not path.is_file():
@@ -71,7 +94,25 @@ def collect():
             subprocess.run(["node", "tools/check-archive.cjs", name], cwd=ROOT, check=True)
             yield name, path.read_bytes()
             continue
+        if name.endswith(".png"):
+            data = path.read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise SystemExit("Invalid PNG")
+            offset = 8
+            while offset < len(data):
+                chunk = data[offset + 4:offset + 8]
+                if chunk not in (b"IHDR", b"sRGB", b"IDAT", b"IEND", b"gAMA", b"cHRM"):
+                    raise SystemExit(f"Review metadata in {name}")
+                offset += 12 + int.from_bytes(data[offset:offset + 4], "big")
+            if offset != len(data) or data[-8:-4] != b"IEND":
+                raise SystemExit("Unexpected image data")
+            yield name, data
+            continue
         source = path.read_text(encoding="utf-8")
+        if name in ("web/studio.js", "web/studio.css"):
+            # Checked against a fresh bundle above. Vendor code includes public namespace URLs.
+            yield name, source.encode("utf-8")
+            continue
         for number, line in enumerate(source.splitlines(), 1):
             if name == "contracts/MotionLab.cce" and line.strip() == '"version": "1.' + '0.0.0",':
                 continue

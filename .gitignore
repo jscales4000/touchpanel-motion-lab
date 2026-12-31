@@ -30,3 +30,15 @@
 !/panel/ch5-components.js
 !/panel/Apache-2.0.txt
 !/panel/MotionLab.ch5z
+!/docs/*.png
+!/studio/
+!/studio/components/
+!/studio/components/room-plan/
+!/studio/room-plan/
+!/studio/**/*.ts
+!/studio/**/*.tsx
+!/studio/**/*.css
+!/starter/
+!/starter/*.html
+!/starter/*.css
+!/starter/*.js

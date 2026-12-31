@@ -12,4 +12,4 @@ State the hypothesis and rejection criteria before timing. For the glass lab, A 
 - Treat callback intervals, submitted draws, GPU time, displayed changes and touch-to-photon latency as separate observations. Require optical evidence for displayed cadence. Compare both modes at a frozen timestamp for fidelity, then watch actual transitions.
 - Include the A/A spread, A and B medians, B minus A, limitations and a decision. An inconclusive result is valid. Preserve the original when a gain disappears on repeat or comes from an unapproved visual compromise.
 
-Use docs/protocol.md for the film marker and docs/findings.md for prior measurements if this starter is available. Export anonymous summaries only. Hardware deployment requires a separately authorized target and rollback plan.
+Add a custom Canvas pair in web/effects.js using docs/reuse.md. Match effect IDs before comparing and version them when the workload changes. Use docs/protocol.md for the film marker and docs/findings.md for prior measurements if this starter is available. Export anonymous summaries only. Hardware deployment requires a separately authorized target and rollback plan.

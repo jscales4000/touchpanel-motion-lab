@@ -73,7 +73,41 @@ const url=pathToFileURL(panel?path.join(process.argv[3],'index.html'):path.resol
     await p.click('#disconnect');await p.click('#mute');await p.click('#freeze');
     await p.click('#room');
     assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('.meterCard canvas')).every(c=>c.width===1)));
+    await p.click('#studio');
+    await p.waitForSelector('.rp-app');
+    if(panel)assert.ok(await p.evaluate(()=>!!window.CrComLib));
+    const layouts=p.locator('.rp-layouts button');
+    assert.equal(await layouts.count(),5);
+    for(const index of [0,1,3,4,2]){
+      await layouts.nth(index).click();
+      assert.equal(await layouts.nth(index).getAttribute('aria-pressed'),'true');
+    }
+    await p.getByText('Next speaker',{exact:false}).click();
+    await p.waitForSelector('.rp-shot-preparing');
+    await p.waitForFunction(()=>document.querySelector('.rp-event').textContent.includes('on program'));
+    for(const kind of ['camera','mic','display']){
+      await p.locator('.rp-device-'+kind).first().click();
+      await p.getByRole('dialog').waitFor();
+      await p.getByRole('button',{name:'Done',exact:true}).click();
+    }
+    await p.selectOption('[aria-label="Camera count"]','3');
+    assert.equal(await p.locator('.rp-device-camera').count(),3);
+    await p.getByText('Motion: Expressive').click();
+    await p.getByText('Run demo').click();
+    await p.getByText('Pause demo').click();
+    await p.locator('.rp-footer a').click();
     await p.click('#lab');
+    await p.selectOption('#effect','orbit-v1');
+    await p.selectOption('#method','Cached sprites');
+    await p.waitForTimeout(200);
+    assert.ok(await p.evaluate(()=>{
+      const c=document.querySelector('#custom');
+      return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v>0);
+    }));
+    await p.click('#run');
+    assert.ok(await p.isDisabled('#studio'));
+    await p.click('#run');
+    await p.selectOption('#effect','glass');
     await p.selectOption('#method','Ray march');
     await p.selectOption('#scale','0.5');
     assert.equal(await text('size'),'212 × 212');
@@ -110,6 +144,10 @@ const url=pathToFileURL(panel?path.join(process.argv[3],'index.html'):path.resol
     assert.equal(await text('engine'),'CSS fallback');
     await p.click('#power');
     await p.waitForFunction(()=>document.querySelector('#state').textContent==='Lights off');
+    await p.click('#lab');
+    await p.selectOption('#effect','orbit-v1');
+    assert.ok(await p.isEnabled('#run'));
+    assert.ok(await p.isVisible('#custom'));
     assert.deepEqual(errors,[]);
     assert.deepEqual(requests,[]);
     console.log('Browser checks passed');

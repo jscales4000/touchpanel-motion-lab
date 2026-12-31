@@ -1,23 +1,29 @@
 {
   "name": "touchpanel-motion-lab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
     "validate": "node tools/validate.cjs",
     "verify-signals": "node tools/validate.cjs --signals",
     "test": "node --test tests/lab.cjs",
-    "build": "npm run validate && npm run verify-signals && node build.mjs",
+    "studio": "node tools/studio.cjs",
+    "new:panel": "node tools/project.cjs new",
+    "panel": "node tools/project.cjs build",
+    "build": "npm run studio && npm run validate && npm run verify-signals && node build.mjs",
     "archive": "npm run build && ch5-cli archive -p MotionLab -d dist -o output && node tools/check-archive.cjs output/MotionLab.ch5z",
     "verify-archive": "node tools/check-archive.cjs panel/MotionLab.ch5z",
     "test:browser": "node tests/browser.cjs",
     "test:panel": "node tools/check-archive.cjs output/MotionLab.ch5z --browser"
   },
   "dependencies": {
-    "@crestron/ch5-crcomlib": "2.17.2"
+    "@crestron/ch5-crcomlib": "2.17.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@crestron/ch5-utilities-cli": "2.19.0",
     "adm-zip": "0.5.16",
+    "esbuild": "0.25.12",
     "playwright-core": "1.57.0"
   }
 }

@@ -5,6 +5,8 @@ This folder is self-contained. Read README.md, then open only the guide relevant
 - web/index.html and web/style.css define the touch layout. web/app.js connects the demo, visibility handling and measurement runner.
 - web/control.js owns confirmation, cancellation and timeout behavior. Preserve its distinction between commands and feedback.
 - web/glass.js contains the two shader programs. Keep geometry, lighting and output dimensions equal for an intersection comparison.
+- For a separate GUI use npm run new:panel -- DemoRoom and npm run panel -- DemoRoom. Keep generated projects backed up independently. See docs/reuse.md.
+- Edit studio/ for Room Plan Studio. Regenerate web/studio.js and web/studio.css with npm run studio. Use web/effects.js for custom benchmark pairs and bump the effect ID when changing workloads.
 - web/metrics.js owns window order and statistics. tools/compare.cjs independently recomputes summaries from intervals. Update the schema if you change the meaning of a report.
 - Use native controls and keep labels crisp. Keep the room functional without WebGL. Stop idle drawing and recover from visibility and context changes.
 - Run node --test tests/lab.cjs. Inspect a real browser at 1280 × 800 and phone width. See README.md for browser checks. Confirm failure and recovery states, not just the happy path.
