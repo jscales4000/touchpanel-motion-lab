@@ -1,0 +1,4 @@
+interface:
+  display_name: "CH5 Project"
+  short_description: "Scaffold, build and verify a touchpanel archive"
+  default_prompt: "Use $ch5-project to build a standalone CH5 panel and validate its archive."

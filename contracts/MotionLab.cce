@@ -1,0 +1,35 @@
+{
+  "id": "_mlproject",
+  "name": "MotionLab",
+  "Errors": [],
+  "author": "Motion Lab",
+  "client": "",
+  "company": "",
+  "version": "1.0.0.0",
+  "components": [
+    {
+      "id": "_mlprimary",
+      "name": "Main",
+      "Errors": [],
+      "commands": [],
+      "parentId": "_mlproject",
+      "feedbacks": [],
+      "specifications": []
+    }
+  ],
+  "description": "Optional empty source for Contract Editor. No equipment bindings.",
+  "subContracts": [],
+  "schemaVersion": 1,
+  "specifications": [
+    {
+      "id": "_mlsection",
+      "Errors": [],
+      "parentId": "_mlproject",
+      "componentId": "_mlprimary",
+      "instanceName": "Main",
+      "numberOfInstances": 1
+    }
+  ],
+  "subContractLinks": [],
+  "allComponentsForAllContracts": []
+}

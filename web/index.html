@@ -6,6 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Motion Lab · Glass control</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="meters.css">
+<script defer src="meter-renderer.js"></script>
+<script defer src="meters.js"></script>
 <script defer src="metrics.js"></script>
 <script defer src="glass.js"></script>
 <script defer src="control.js"></script>
@@ -15,12 +18,22 @@
 <main>
 <header>
   <div class="brand"><svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true"><path d="M2 23L10 8m0 15 8-15m0 15 8-15m0 15 5-9" stroke="currentColor" stroke-width="3.5"/></svg>Motion Lab</div>
-  <nav aria-label="Workspace"><button id="room" aria-pressed="true">Room control</button><button id="lab" aria-pressed="false">Benchmark</button></nav>
+  <nav aria-label="Workspace"><button id="room" aria-pressed="true">Room control</button><button id="meters" aria-pressed="false">Level meters</button><button id="lab" aria-pressed="false">Benchmark</button></nav>
   <div class="engine"><i></i><span id="engine">Starting</span></div>
 </header>
 <section class="title"><div><p class="kicker" id="kicker">01 &nbsp; / &nbsp; MATERIAL STUDY</p>
 <h1 id="title">Glass switch</h1></div><span class="tag" id="tag">Simulated feedback</span></section>
-<div class="layout">
+<section id="meterPage" hidden aria-label="Simulated audio levels">
+  <div id="meterGrid"></div>
+  <div class="meterActions">
+    <span id="meterStatus" role="status">Simulated speech</span>
+    <button id="mute" aria-pressed="false">Mute</button>
+    <button id="freeze" aria-pressed="false">Freeze</button>
+    <button id="disconnect" aria-pressed="false">Disconnect</button>
+    <button id="allMeters" hidden>All meters</button>
+  </div>
+</section>
+<div class="layout" id="glassPage">
 <section class="preview" aria-label="Interactive sample">
   <div class="meta"><span id="material">Analytical glass</span><span id="size"></span></div>
   <div id="stage">
@@ -55,7 +68,7 @@
 </section>
 </aside>
 </div>
-<footer><span>GLASS &nbsp; / &nbsp; 01</span><span id="footer">Local simulation · No equipment connected</span></footer>
+<footer><span id="study">GLASS &nbsp; / &nbsp; 01</span><span id="footer">Local simulation · No equipment connected</span></footer>
 </main>
 </body>
 </html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CH5 Signals"
+  short_description: "Plan contract-driven CH5 commands and feedback"
+  default_prompt: "Use $ch5-signals to plan a processor feedback adapter for the lighting control."

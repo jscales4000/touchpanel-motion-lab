@@ -19,3 +19,14 @@
 !/.agents/skills/*/agents/
 !/.agents/skills/*/agents/openai.yaml
 !/tools/*.py
+!/package.json
+!/package-lock.json
+!/build.mjs
+!/contracts/
+!/contracts/MotionLab.cce
+!/panel/
+!/panel/appui/
+!/panel/appui/manifest
+!/panel/ch5-components.js
+!/panel/Apache-2.0.txt
+!/panel/MotionLab.ch5z

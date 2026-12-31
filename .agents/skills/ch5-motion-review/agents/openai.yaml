@@ -1,0 +1,4 @@
+interface:
+  display_name: "CH5 Motion Review"
+  short_description: "Review panel interaction, idle motion and recovery"
+  default_prompt: "Use $ch5-motion-review to check this touchpanel GUI for feedback and motion regressions."

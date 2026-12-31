@@ -12,6 +12,7 @@ function preview(){
   $('size').textContent=canvas.width+' × '+canvas.height;
 }
 function size(){
+  if($('glassPage').hidden) return;
   const pixels=Math.max(1,Math.round(stage.getBoundingClientRect().width*(bench?Number($('scale').value):1)));
   if(canvas.width!==pixels || canvas.height!==pixels){
     if(active) stop('Size changed. Repeat the test.');
@@ -21,7 +22,7 @@ function size(){
   wake();
 }
 function wake(){
-  if(!raf && renderer && visible && !document.hidden) raf=requestAnimationFrame(paint);
+  if(!raf && renderer && visible && !document.hidden && !$('glassPage').hidden) raf=requestAnimationFrame(paint);
 }
 function paint(now){
   raf=0;
@@ -86,18 +87,33 @@ $('link').onchange=()=>controls.cancel(['Online. Ready for commands.','Slow link
 $('power').onclick=()=>controls.request({on:!(desired||feedback).on});
 $('level').oninput=()=>controls.request({level:Number($('level').value),on:true});
 [...$('tone').children].forEach((b,i)=>b.onclick=()=>controls.request({tone:i,on:true}));
-function page(isLab){
+const meterStudy=createMeterStudy();
+function page(isLab,meters=false){
   bench=isLab;
-  $('room').setAttribute('aria-pressed',String(!bench));
+  $('room').setAttribute('aria-pressed',String(!bench && !meters));
+  $('meters').setAttribute('aria-pressed',String(meters));
+  $('glassPage').hidden=meters;
+  $('meterPage').hidden=!meters;
+  $('study').textContent=meters?'METERS / 02':'GLASS / 01';
+  $('engine').textContent=meters?'Canvas 2D':renderer?'WebGL 2':'CSS fallback';
+  meterStudy.show(meters);
   $('lab').setAttribute('aria-pressed',String(bench));
   $('controls').hidden=bench;
   $('bench').hidden=!bench;
   $('title').textContent=bench?'Glass benchmark':'Glass switch';
-  $('kicker').textContent=bench?'02  /  PERFORMANCE':'01  /  MATERIAL STUDY';
+  $('kicker').textContent=bench?'03  /  PERFORMANCE':'01  /  MATERIAL STUDY';
   $('tag').textContent=bench?'Four windows per side':'Simulated feedback';
   $('footer').textContent=bench?'Intervals measure browser scheduling only':'Local simulation · No equipment connected';
+  if(meters){
+    cancelAnimationFrame(raf);raf=0;
+    $('title').textContent='Level meters';
+    $('kicker').textContent='02  /  AUDIO MOTION';
+    $('tag').textContent='Tap a meter to enlarge';
+    return;
+  }
   size();animate();
 }
+$('meters').onclick=()=>page(false,true);
 $('room').onclick=()=>page(false);
 $('lab').onclick=$('open').onclick=()=>page(true);
 for(const id of ['method','scale','marker','mode','length']){
@@ -109,7 +125,7 @@ for(const id of ['method','scale','marker','mode','length']){
   };
 }
 function lock(on){
-  for(const id of ['method','scale','marker','mode','length','room','lab','power']) $(id).disabled=on;
+  for(const id of ['method','scale','marker','mode','length','room','lab','meters','power']) $(id).disabled=on;
   $('run').textContent=on?'Cancel test':$('mode').value==='aa'?'Start noise check':'Start comparison';
   $('progress').hidden=!on;
   $('save').hidden=on || !result;
