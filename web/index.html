@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Motion Lab · Glass control</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="metrics.js"></script>
+<script defer src="glass.js"></script>
+<script defer src="control.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true"><path d="M2 23L10 8m0 15 8-15m0 15 8-15m0 15 5-9" stroke="currentColor" stroke-width="3.5"/></svg>Motion Lab</div>
+  <nav aria-label="Workspace"><button id="room" aria-pressed="true">Room control</button><button id="lab" aria-pressed="false">Benchmark</button></nav>
+  <div class="engine"><i></i><span id="engine">Starting</span></div>
+</header>
+<section class="title"><div><p class="kicker" id="kicker">01 &nbsp; / &nbsp; MATERIAL STUDY</p>
+<h1 id="title">Glass switch</h1></div><span class="tag" id="tag">Simulated feedback</span></section>
+<div class="layout">
+<section class="preview" aria-label="Interactive sample">
+  <div class="meta"><span id="material">Analytical glass</span><span id="size"></span></div>
+  <div id="stage">
+    <canvas id="glass" aria-hidden="true"></canvas>
+    <button id="power" aria-label="Room lighting" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6v24M18 14a23 23 0 1 0 28 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="caption"><strong id="state" role="status">Lights on</strong><span id="hint">Tap the glass to switch</span></div>
+</section>
+<aside>
+<section id="controls">
+  <h2>Room lighting</h2>
+  <div class="row"><label for="level">Brightness</label><output id="percent" for="level">75%</output></div>
+  <input type="range" min="1" max="100" value="75" id="level">
+  <h3>Light temperature</h3>
+  <div class="options" id="tone"><button aria-pressed="false"><b class="warm"></b>Warm</button><button aria-pressed="true"><b class="cool"></b>Cool</button><button aria-pressed="false"><b class="pink"></b>Rose</button></div>
+  <div class="divider"></div>
+  <div class="row"><label for="link">Simulated link</label><select id="link"><option>Online</option><option>Slow</option><option>Offline</option></select></div>
+  <p class="note" id="message" role="status">Commands wait for confirmation. Try a slow or offline connection.</p>
+  <button class="primary" id="open">Compare renderers <span>→</span></button>
+</section>
+<section id="bench" hidden>
+  <h2>Renderer test</h2>
+  <div class="row"><label for="method">Preview</label><select id="method"><option>Analytical</option><option>Ray march</option></select></div>
+  <div class="row"><label for="scale">Pixel scale</label><select id="scale"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></div>
+  <div class="row"><label for="mode">Protocol</label><select id="mode"><option value="ab">A/B comparison</option><option value="aa">A/A noise check</option></select></div>
+  <div class="row"><label for="length">Per window</label><select id="length"><option value="5">5 seconds</option><option value="15">15 seconds</option></select></div>
+  <label class="check"><input type="checkbox" id="marker"> Show frame code for filming</label>
+  <p class="note" id="status" role="status">A uses direct intersections. B marches rays. Both render the same moving light.</p>
+  <progress hidden id="progress" max="8" value="0" aria-label="Completed windows"></progress>
+  <button class="primary" id="run">Start comparison</button>
+  <button hidden id="save">Save JSON</button>
+</section>
+</aside>
+</div>
+<footer><span>GLASS &nbsp; / &nbsp; 01</span><span id="footer">Local simulation · No equipment connected</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Benchmark"
+  short_description: "Compare panel rendering with paired measurements"
+  default_prompt: "Use $motion-benchmark to evaluate a touchpanel motion change and report the evidence."

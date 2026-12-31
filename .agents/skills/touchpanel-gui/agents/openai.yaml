@@ -1,0 +1,4 @@
+interface:
+  display_name: "Touchpanel GUI"
+  short_description: "Build responsive, feedback-driven panel controls"
+  default_prompt: "Use $touchpanel-gui to create a responsive room control with simulated feedback."

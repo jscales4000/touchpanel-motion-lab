@@ -1,0 +1,14 @@
+# Development context
+
+This folder is self-contained. Read README.md, then open only the guide relevant to the request. Use .agents/skills/touchpanel-gui/SKILL.md for interface work or .agents/skills/motion-benchmark/SKILL.md for measurements. No external project database, agent persona or private library is required.
+
+- web/index.html and web/style.css define the touch layout. web/app.js connects the demo, visibility handling and measurement runner.
+- web/control.js owns confirmation, cancellation and timeout behavior. Preserve its distinction between commands and feedback.
+- web/glass.js contains the two shader programs. Keep geometry, lighting and output dimensions equal for an intersection comparison.
+- web/metrics.js owns window order and statistics. tools/compare.cjs independently recomputes summaries from intervals. Update the schema if you change the meaning of a report.
+- Use native controls and keep labels crisp. Keep the room functional without WebGL. Stop idle drawing and recover from visibility and context changes.
+- Run node --test tests/lab.cjs. Inspect a real browser at 1280 × 800 and phone width. See README.md for browser checks. Confirm failure and recovery states, not just the happy path.
+- Prior measurements in docs/findings.md apply to different workloads. Report new evidence by environment, effective pixel count, duration and workload. Keep failed experiments in the local engineering record.
+- Default to simulation. A hardware test needs the operator's target and permission. Preserve a known-good rollback before testing. Never write connection settings, user identifiers, raw screenshots or local project paths into shared docs or fixtures.
+
+A useful handoff names the implementation changed, tests actually run, visible tradeoffs, remaining limitations and one proposed experiment.
